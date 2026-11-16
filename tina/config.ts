@@ -1,9 +1,9 @@
 import { defineConfig } from "tinacms";
 
 export default defineConfig({
-  branch: process.env.VERCEL_GIT_COMMIT_REF || process.env.CF_PAGES_BRANCH || "main",
-  clientId: process.env.f832546e-fe00-4c76-82b2-d56f258fa75b,
-  token: process.env.aae9ad5f6898e97bd7e7e210dbe6c41c7a94a75f,
+  branch: "main",
+  clientId: process.env.NEXT_PUBLIC_TINA_CLIENT_ID,
+  token: process.env.TINA_TOKEN,
   content: {
     collections: [
       {
