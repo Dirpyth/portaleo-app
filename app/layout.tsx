@@ -1,5 +1,5 @@
 import './globals.scss';
-import { TinaEditProvider } from '@tinacms/nextjs';
+import { TinaEditProvider } from 'tinacms';
 import { Inter } from 'next/font/google';
 import type { Metadata, Viewport } from 'next';
 import Favicon from '../public/appflowy.ico';
