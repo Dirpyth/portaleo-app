@@ -4,9 +4,9 @@
   "private": true,
   "packageManager": "pnpm@10.34.1",
   "scripts": {
-    "dev": "next dev",
+    "dev": "tinacms dev -c \"next dev\"",
     "prebuild": "node scripts/validate-blog-taxonomy.js && node scripts/generate-sitemap.js && node scripts/validate-seo-publishing.js",
-    "build": "next build",
+    "build": "tinacms build -c "next build"",
     "start": "next start",
     "lint": "next lint --quiet",
     "format:write": "prettier --write \"**/*.{css,js,json,jsx,ts,tsx}\"",
@@ -23,6 +23,7 @@
   },
   "devDependencies": {
     "@opennextjs/cloudflare": "^1.20.17",
+    "@tinacms/cli": "^4.0.5",
     "@types/lodash-es": "^4.17.8",
     "@types/node": "20.6.0",
     "@types/react": "18.2.21",
