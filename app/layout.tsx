@@ -1,5 +1,4 @@
 import './globals.scss';
-import { TinaEditProvider } from 'tinacms';
 import { Inter } from 'next/font/google';
 import type { Metadata, Viewport } from 'next';
 import Favicon from '../public/appflowy.ico';
@@ -183,7 +182,6 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         <ChunkLoadErrorBoundary>
           <App ua={ua} gitData={gitData}>
             {children}
-            <TinaEditProvider editMode={false} />
           </App>
         </ChunkLoadErrorBoundary>
       </body>
