@@ -4,7 +4,7 @@ import { VISITED_NEW_VERSION_COOKIE_NAME } from '@/lib/cookie';
 
 export const getGitData = async () => {
   try {
-    const cookieStore = cookies();
+    const cookieStore = await cookies();
     const stars = await fetchGitStar();
     const lastVersion = await fetchLastVersion();
 

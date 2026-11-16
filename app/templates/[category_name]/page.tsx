@@ -15,14 +15,14 @@ import { generateBreadcrumbSchema } from '@/lib/schema';
 const site_url = process.env.NEXT_PUBLIC_SITE_BASE_URL || 'https://appflowy.com';
 
 interface Props {
-  params: { category_name: string };
+  params: Promise<{  category_name: string  }>;
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   let category;
 
   try {
-    ({ category } = await getData(params.category_name));
+    ({ category } = await getData((await params).category_name));
   } catch (error) {
     // Unknown category slugs render notFound(); returning nothing keeps them
     // from inheriting the root canonical and claiming to be the homepage.
@@ -64,8 +64,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   };
 }
 
-async function Page({ params }: { params: { category_name: string } }) {
-  const name = params.category_name;
+async function Page({ params }: { params: Promise<{  category_name: string  }> }) {
+  const name = (await params).category_name;
 
   if (process.env.NODE_ENV === 'production' && process.env.NEXT_PHASE === 'phase-production-build') {
     return null;

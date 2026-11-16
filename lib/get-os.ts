@@ -1,8 +1,8 @@
 import { headers } from 'next/headers';
 import { UAParser } from 'ua-parser-js';
 
-export function getUAFromServer() {
-  const ua = headers().get('user-agent');
+export async function getUAFromServer() {
+  const ua = (await headers()).get('user-agent');
 
   if (!ua) return;
   const parser = new UAParser(ua);

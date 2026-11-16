@@ -14,7 +14,7 @@ import { getPrimaryTopicForPost, getTopicsForPost } from '@/lib/blog-topics';
 import { notFound } from 'next/navigation';
 
 interface Props {
-  params: { slug: string };
+  params: Promise<{  slug: string  }>;
 }
 
 const site_url = process.env.NEXT_PUBLIC_SITE_BASE_URL || 'https://appflowy.com';
@@ -48,13 +48,13 @@ function getAuthor(post: PostData) {
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const post = await getPostData(params.slug);
+  const post = await getPostData((await params).slug);
 
   if (post.unpublished) {
     notFound();
   }
 
-  const canonicalUrl = post.canonical_url || `${site_url}/blog/${params.slug}`;
+  const canonicalUrl = post.canonical_url || `${site_url}/blog/${(await params).slug}`;
   const metadataTitle = post.seo_title || post.title;
   const metadataDescription = post.seo_description || post.description;
   const socialImage = absoluteUrl(post.og_image || post.thumb_image, `${site_url}/images/og-image.png`);
@@ -184,8 +184,8 @@ async function getData(slug: string) {
   return { post, relatedPosts };
 }
 
-export default async function BlogPost({ params }: { params: { slug: string } }) {
-  const { post, relatedPosts } = await getData(params.slug);
+export default async function BlogPost({ params }: { params: Promise<{  slug: string  }> }) {
+  const { post, relatedPosts } = await getData((await params).slug);
   const primaryTopic = getPrimaryTopicForPost(post);
   const postTopics = getTopicsForPost(post);
   const publishedDate = formatPublishedDate(post.date);
@@ -294,7 +294,7 @@ export default async function BlogPost({ params }: { params: { slug: string } })
         </section>
       </main>
 
-      <SeoData id='ld-json' data={generateListSchema(params.slug, post, site_url)} />
+      <SeoData id='ld-json' data={generateListSchema((await params).slug, post, site_url)} />
     </>
   );
 }

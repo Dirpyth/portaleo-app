@@ -7,7 +7,7 @@ import { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 
 interface Props {
-  params: { page: string };
+  params: Promise<{  page: string  }>;
 }
 
 export const dynamicParams = false;
@@ -24,8 +24,8 @@ export function generateStaticParams() {
   }));
 }
 
-export function generateMetadata({ params }: Props): Metadata {
-  const currentPage = parsePage(params.page);
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const currentPage = parsePage((await params).page);
   const { totalPages } = getBlogIndexData(Math.max(currentPage, 1));
 
   if (currentPage < 2 || currentPage > totalPages) return {};
@@ -33,8 +33,8 @@ export function generateMetadata({ params }: Props): Metadata {
   return createBlogIndexMetadata(currentPage);
 }
 
-export default function PaginatedBlog({ params }: Props) {
-  const currentPage = parsePage(params.page);
+export default async function PaginatedBlog({ params }: Props) {
+  const currentPage = parsePage((await params).page);
   const { totalPages } = getBlogIndexData(Math.max(currentPage, 1));
 
   if (currentPage < 2 || currentPage > totalPages) notFound();

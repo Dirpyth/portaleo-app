@@ -16,14 +16,14 @@ import OpenGraphImage from '../../../../public/images/og-image.png';
 const site_url = process.env.NEXT_PUBLIC_SITE_BASE_URL || 'https://appflowy.com';
 
 interface Props {
-  params: { id: string; category_name: string };
+  params: Promise<{  id: string; category_name: string  }>;
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   let template;
 
   try {
-    template = await getData(params.id);
+    template = await getData((await params).id);
   } catch (error) {
     // The page itself renders notFound() for this id; without per-page metadata
     // it would inherit the root canonical, so return nothing rather than
@@ -38,8 +38,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   // Canonicalize to a single category path so the copies of this template under
   // its other categories consolidate instead of competing.
   const canonicalPath =
-    canonicalTemplatePath(template.categories, params.id, template.primary_category_id) ??
-    `/templates/${params.category_name}/${params.id}`;
+    canonicalTemplatePath(template.categories, (await params).id, template.primary_category_id) ??
+    `/templates/${(await params).category_name}/${(await params).id}`;
   const canonicalUrl = `${site_url}${canonicalPath}`;
 
   return {
@@ -74,8 +74,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   };
 }
 
-async function Page({ params }: { params: { id: string; category_name: string } }) {
-  const id = params.id;
+async function Page({ params }: { params: Promise<{  id: string; category_name: string  }> }) {
+  const id = (await params).id;
 
   if (process.env.NODE_ENV === 'production' && process.env.NEXT_PHASE === 'phase-production-build') {
     return null;
@@ -92,8 +92,8 @@ async function Page({ params }: { params: { id: string; category_name: string } 
 
   const about = parseAbout(data.about);
   const canonicalPath =
-    canonicalTemplatePath(data.categories, params.id, data.primary_category_id) ??
-    `/templates/${params.category_name}/${params.id}`;
+    canonicalTemplatePath(data.categories, (await params).id, data.primary_category_id) ??
+    `/templates/${(await params).category_name}/${(await params).id}`;
   const canonicalUrl = `${site_url}${canonicalPath}`;
 
   return (
