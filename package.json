@@ -6,7 +6,7 @@
   "scripts": {
     "dev": "tinacms dev -c \"next dev\"",
     "prebuild": "node scripts/validate-blog-taxonomy.js && node scripts/generate-sitemap.js && node scripts/validate-seo-publishing.js",
-    "build": "tinacms build -c "next build"",
+    "build": "tinacms build -c \"next build\"",
     "start": "next start",
     "lint": "next lint --quiet",
     "format:write": "prettier --write \"**/*.{css,js,json,jsx,ts,tsx}\"",
