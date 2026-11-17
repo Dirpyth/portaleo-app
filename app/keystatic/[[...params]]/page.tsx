@@ -1,1 +1,3 @@
-export { makePage } from "@keystatic/next";
+import { makePage } from "@keystatic/next/ui/app";
+
+export default makePage();
