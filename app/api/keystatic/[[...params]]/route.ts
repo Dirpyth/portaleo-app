@@ -1,5 +1,5 @@
-import { makeRouteHandler } from "@keystatic/next/api";
+import { makeAPIRouteHandler } from "@keystatic/next/api";
 import config from "../../../../keystatic.config";
 
-export const POST = makeRouteHandler({ config });
-export const GET = makeRouteHandler({ config });
+export const POST = makeAPIRouteHandler({ config });
+export const GET = makeAPIRouteHandler({ config });
