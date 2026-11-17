@@ -9,10 +9,10 @@ export default config({
     posts: collection({
       label: "Blog Posts",
       slugField: "title",
-      path: "_blog",
-      format: { contentField: "body", frontmatterExtension: "mdx" },
-      entry: {
-        title: fields.text({ label: "Titre", validation: { isRequired: true } }),
+      path: "_blog/*",
+      format: { contentField: "body" },
+      schema: {
+        title: fields.slug({ label: "Titre", validation: { isRequired: true } }),
         seo_title: fields.text({ label: "SEO Title" }),
         description: fields.text({ label: "Description", multiline: true }),
         author: fields.text({ label: "Auteur" }),
