@@ -2,7 +2,7 @@ import { config, fields, collection } from "@keystatic/core";
 
 export default config({
   storage: {
-    type: "github",
+    kind: "github",
     repo: "Dirpyth/portaleo-app",
   },
   collections: {
