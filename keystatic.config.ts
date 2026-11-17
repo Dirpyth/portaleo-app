@@ -12,7 +12,7 @@ export default config({
       path: "_blog/*",
       format: { contentField: "body" },
       schema: {
-        title: fields.slug({ label: "Titre", validation: { isRequired: true } }),
+        title: fields.slug({ label: "Titre" }),
         seo_title: fields.text({ label: "SEO Title" }),
         description: fields.text({ label: "Description", multiline: true }),
         author: fields.text({ label: "Auteur" }),
