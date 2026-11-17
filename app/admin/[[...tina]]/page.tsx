@@ -10,7 +10,7 @@ export default function AdminPage() {
     <TinaProvider cms={cms}>
       <div className="p-8">
         <h1 className="text-2xl font-bold mb-4">Tina CMS Admin</h1>
-        <p>L'interface d'administration visuelle est en cours de configuration.</p>
+        <p>L&apos;interface d&apos;administration est en cours de configuration.</p>
       </div>
     </TinaProvider>
   );
