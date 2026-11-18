@@ -9,7 +9,7 @@ export default config({
     posts: collection({
       label: "Blog Posts",
       slugField: "title",
-      path: "_blog",
+      path: "_blog/*",
       format: { contentField: "body" },
       schema: {
         title: fields.slug({ name: { label: "Titre", validation: { isRequired: true } } }),
