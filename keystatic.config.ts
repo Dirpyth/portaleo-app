@@ -2,18 +2,20 @@ import { config, fields, collection } from "@keystatic/core";
 
 export default config({
   storage: {
-    kind: "local",
+    kind: "github",
+    repo: "Dirpyth/portaleo-app",
   },
   collections: {
     posts: collection({
       label: "Blog Posts",
       slugField: "title",
-      path: "_blog/*",
+      path: "_blog",
       format: { contentField: "body" },
       schema: {
         title: fields.slug({ name: { label: "Titre", validation: { isRequired: true } } }),
         seo_title: fields.text({ label: "SEO Title" }),
-        description: fields.text({ label: "Description", multiline: true }),
+
+description: fields.text({ label: "Description", multiline: true }),
         author: fields.text({ label: "Auteur" }),
         author_url: fields.url({ label: "URL Auteur" }),
         author_image_url: fields.url({ label: "Image Auteur" }),
