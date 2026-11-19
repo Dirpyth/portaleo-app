@@ -12,6 +12,7 @@ const withMDX = require('@next/mdx')({
   options: {
     remarkPlugins: [remarkGfm],
     rehypePlugins: [],
+    // This is required for `MDXProvider` component
     providerImportSource: '@mdx-js/react',
   },
 });
@@ -55,7 +56,6 @@ const redirects = () => {
     },
   ];
 };
-
 const rewrites = () => {
   return [
     {
@@ -112,53 +112,15 @@ const rewrites = () => {
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   reactStrictMode: false,
-  output: 'standalone',
-  compress: true,
-  poweredByHeader: false,
+  output: 'standalone', // Enable standalone output for smaller Docker images
+  compress: true, // Enable gzip compression
+  poweredByHeader: false, // Remove X-Powered-By header
   pageExtensions: ['ts', 'tsx', 'js', 'jsx', 'md', 'mdx'],
   sassOptions: {
     includePaths: [path.join(__dirname, 'styles')],
   },
-  assetPrefix,
-  redirects,
-  rewrites,
-  images: {
-    remotePatterns: [
-      {
-        protocol: 'https',
-        hostname: '**',
-      },
-    ],
-    minimumCacheTTL: 60 * 60 * 24 * 7,
-    unoptimized: true,
-  },
-destination: '/privacy/app',
-    },
-    {
-      source: '/template-center',
-      destination: '/templates',
-    },
-    {
-      source: '/template-center/:path*',
-      destination: '/templates/:path*',
-    },
-    {
-      source: '/compare',
-      destination: '/compare/notion-vs-appflowy',
-    },
-  ];
-};
 
-/** @type {import('next').NextConfig} */
-const nextConfig = {
-  reactStrictMode: false,
-  output: 'standalone',
-  compress: true,
-  poweredByHeader: false,
-  pageExtensions: ['ts', 'tsx', 'js', 'jsx', 'md', 'mdx'],
-  sassOptions: {
-    includePaths: [path.join(__dirname, 'styles')],
-  },
+  // Use the CDN in production and localhost for development.
   assetPrefix,
   redirects,
   rewrites,
@@ -175,22 +137,12 @@ const nextConfig = {
   async headers() {
     return [
       {
+        // Apply these headers to all routes in your application.
         source: '/(.*)',
         headers: securityHeaders,
       },
       {
- 
-],
-    minimumCacheTTL: 60 * 60 * 24 * 7,
-    unoptimized: true,
-  },
-  async headers() {
-    return [
-      {
-        source: '/(.*)',
-        headers: securityHeaders,
-      },
-      {
+        // Development chunk URLs are reused after edits; only production chunks are immutable.
         source: '/_next/static/:path*',
         headers: [
           {
@@ -200,6 +152,7 @@ const nextConfig = {
         ],
       },
       {
+        // Cache SVG sprite sheet for 1 year (immutable)
         source: '/images/company-logos-sprite.svg',
         headers: [
           {
@@ -226,20 +179,6 @@ const nextConfig = {
         ],
       },
     ];
-  },
-key: 'Pragma',
-            value: 'no-cache',
-          },
-          {
-            key: 'Expires',
-            value: '0',
-          },
-        ],
-      },
-    ];
-  },
-  experimental: {
-    serverComponentsExternalPackages: ["@keystatic/core"],
   },
 };
 
