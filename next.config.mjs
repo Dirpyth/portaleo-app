@@ -87,10 +87,6 @@ const rewrites = () => {
       destination: '/join',
     },
     {
-      source: '/blog',
-      destination: '/subscribe-newsletter',
-    },
-    {
       source: '/privacy/mobile',
       destination: '/privacy/app',
     },
@@ -142,7 +138,7 @@ const nextConfig = {
         headers: securityHeaders,
       },
       {
-        // Development chunk URLs are reused after edits; only production chunks are immutable.
+        // Development chunk URLs are reused during edits so don't cache in production.
         source: '/_next/static/:path*',
         headers: [
           {
