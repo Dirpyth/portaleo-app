@@ -1,4 +1,5 @@
-import Article from '@/components/blog/article';
+import ReactMarkdown from 'react-markdown';
+import remarkGfm from 'remark-gfm';
 import Facebook from '@/components/icons/facebook';
 import Instagram from '@/components/icons/instagram';
 import LinkedInIcon from '@/components/icons/linked-in-icon';
@@ -42,7 +43,9 @@ function TemplateDetails({ template, aboutContent }: { template: Template; about
       <section className='template-overview' aria-label={`About ${template.name}`}>
         <div className='template-details__inner template-overview__layout'>
           <div className='template-overview__article'>
-            <Article content={aboutContent} />
+            <article className='blog-article prose max-w-none text-base leading-6 text-[#140F28]'>
+              <ReactMarkdown remarkPlugins={[remarkGfm]}>{aboutContent}</ReactMarkdown>
+            </article>
           </div>
 
           <aside className='template-sidebar' aria-label='Template information'>

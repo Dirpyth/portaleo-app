@@ -45,7 +45,7 @@ async function generatePostsData() {
       remarkPlugins: [remarkGfm],
     });
 
-    fs.writeFileSync(path.join(compiledDir, moduleName), String(compiled));
+    fs.writeFileSync(path.join(compiledDir, moduleName), `// @ts-nocheck\n${String(compiled)}`);
     generatedModules.push({ slug, moduleName });
     posts.push({ fileName, raw });
   }
