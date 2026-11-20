@@ -33,6 +33,8 @@ async function generatePostsData() {
   const posts = [];
   const generatedModules = [];
 
+  fs.mkdirSync(compiledDir, { recursive: true });
+
   for (const fileName of fileNames) {
     const raw = fs.readFileSync(path.join(blogDir, fileName), 'utf8');
     const slug = fileName.replace(/\.mdx$/, '').split('-').slice(3).join('-');
