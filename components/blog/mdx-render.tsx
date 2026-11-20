@@ -5,17 +5,16 @@ import Quote from '@/components/blog/quote';
 import Caption from '@/components/blog/caption';
 import Video from '@/components/blog/video';
 import { cn } from '@/lib/utils';
-import { MDXRemote } from 'next-mdx-remote/rsc';
 import Image, { ImageProps } from './mdx-image';
 import { HTMLAttributes } from 'react';
 import Admonition from './admonition';
 import ContactSalesLink from './contact-sales-link';
 import Heading, { HeadingProps } from './heading';
 import MDXTable from './mdx-table';
-import remarkGfm from 'remark-gfm';
+import { blogPostComponents } from '@/lib/generated/blog-post-components';
 
 interface MyMDXComponentProps {
-  source: string;
+  slug: string;
 }
 
 const ignoreClass = 'ignore-on-export';
@@ -47,7 +46,7 @@ const components = {
       return <code {...props} />;
     }
   },
-  Quote: Quote,
+  Quote,
   Caption,
   Img: ({ zoomable = true, className, alt = '', ...props }: ImageProps & { wide?: boolean }) => (
     <Image
@@ -62,20 +61,14 @@ const components = {
   a: Link,
 };
 
-const MyMDXRender: React.FC<MyMDXComponentProps> = ({ source }) => {
-  return (
-    <MDXRemote
-      source={source}
-      // eslint-disable-next-line @typescript-eslint/ban-ts-comment
-      // @ts-ignore
-      components={components}
-      options={{
-        mdxOptions: {
-          remarkPlugins: [remarkGfm],
-        },
-      }}
-    />
-  );
+const MyMDXRender: React.FC<MyMDXComponentProps> = ({ slug }) => {
+  const CompiledPost = blogPostComponents[slug];
+
+  if (!CompiledPost) {
+    throw new Error(`No build-time compiled MDX component found for blog slug: ${slug}`);
+  }
+
+  return <CompiledPost components={components} />;
 };
 
 export default MyMDXRender;

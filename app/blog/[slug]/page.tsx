@@ -282,7 +282,7 @@ export default async function BlogPost({ params }: { params: Promise<{  slug: st
                 </div>
               ) : null}
 
-              {post.content ? <Article content={post.content} /> : null}
+              {post.content ? <Article slug={post.slug} /> : null}
             </div>
 
             <Outline post={post} />

@@ -3,7 +3,7 @@ import MDXContent from '@/components/blog/mdx-render';
 import { CardContent } from '@/components/ui/card';
 import { cn } from '@/lib/utils';
 
-function Article({ content }: { content: string }) {
+function Article({ slug }: { slug: string }) {
   return (
     <CardContent className={'p-0'}>
       <article
@@ -26,7 +26,7 @@ function Article({ content }: { content: string }) {
           'prose-code:rounded-[4px] prose-code:border prose-code:bg-gray-100 prose-code:px-1.5 prose-code:font-mono prose-code:font-normal prose-code:text-black'
         )}
       >
-        <MDXContent source={content} />
+        <MDXContent slug={slug} />
       </article>
     </CardContent>
   );
