@@ -1,7 +1,6 @@
 import { generateReadingTime } from '@/lib/utils';
-import fs from 'fs';
+import postsData from './generated/posts-data.json';
 
-import path from 'path';
 import matter from 'gray-matter';
 import { toc } from 'mdast-util-toc';
 import { unified } from 'unified';
@@ -48,14 +47,15 @@ export interface PostData {
 // Metadata-only type (excludes heavy fields)
 export type PostMetadata = Omit<PostData, 'content' | 'toc' | 'word_count'>;
 
-const postsDirectory = path.join(process.cwd(), '_blog');
+const postContentByFilename = new Map(postsData.map(({ fileName, raw }) => [fileName, raw] as const));
+const postFileNames = postsData.map(({ fileName }) => fileName).filter(isMdxFile).sort();
 
 let cachedPosts: PostData[] | null = null;
 let cachedMetadata: PostMetadata[] | null = null;
 const postCache = new Map<string, PostData>();
 const filenameLookup = new Map<string, string>();
 const legacyFilenameLookup = new Map<string, string>();
-let currentSignature: string | null = null;
+let cacheInitialized = false;
 
 const getSlugFromFilename = (fileName: string) => {
   const [, , , ...rest] = fileName.replace(/\.mdx$/, '').split('-');
@@ -63,7 +63,9 @@ const getSlugFromFilename = (fileName: string) => {
   return rest.join('-');
 };
 
-const isMdxFile = (fileName: string) => fileName.endsWith('.mdx');
+function isMdxFile(fileName: string) {
+  return fileName.endsWith('.mdx');
+}
 
 /**
  * gray-matter parses unquoted YAML dates as Date objects. Normalize them before
@@ -78,24 +80,20 @@ function normalizePostDate(value: unknown): string {
   return typeof value === 'string' ? value : '';
 }
 
+/**
+ * Initialize slug lookups from the build-generated post data. The imported data
+ * is immutable for the lifetime of the Worker, so filesystem signature checks
+ * and runtime cache invalidation are not needed.
+ */
 function ensureCacheFresh(): string[] {
-  const fileNames = fs.readdirSync(postsDirectory).filter(isMdxFile).sort();
-
-  const signature = fileNames
-    .map((fileName) => {
-      const { mtimeMs, size } = fs.statSync(path.join(postsDirectory, fileName));
-
-      return `${fileName}:${mtimeMs}:${size}`;
-    })
-    .join('|');
-
-  if (signature !== currentSignature) {
+  if (!cacheInitialized) {
     cachedPosts = null;
     cachedMetadata = null;
     postCache.clear();
     filenameLookup.clear();
+    legacyFilenameLookup.clear();
 
-    fileNames.forEach((fileName) => {
+    postFileNames.forEach((fileName) => {
       const slug = getSlugFromFilename(fileName);
       const baseName = fileName.replace(/\.mdx$/, '');
 
@@ -107,15 +105,15 @@ function ensureCacheFresh(): string[] {
       legacyFilenameLookup.set(baseName, fileName);
     });
 
-    currentSignature = signature;
+    cacheInitialized = true;
   }
 
-  return fileNames;
+  return postFileNames;
 }
 
 /**
  * Get all blog posts with full content.
- * Results are cached and invalidated when the underlying MDX files change.
+ * Results are cached for the lifetime of the build output / Worker instance.
  */
 export function getAllPosts({ includeArchived = false }: { includeArchived?: boolean } = {}): PostData[] {
   const fileNames = ensureCacheFresh();
@@ -144,10 +142,8 @@ export function getAllPostsMetadata(): PostMetadata[] {
 
   cachedMetadata = fileNames
     .map((fileName) => {
-      const fullPath = path.join(postsDirectory, fileName);
       const slug = getSlugFromFilename(fileName);
-
-      const fileContents = fs.readFileSync(fullPath, 'utf8');
+      const fileContents = getPostContents(fileName);
       const { data, content } = matter(fileContents); // Skip AST and TOC parsing.
       const date = normalizePostDate(data.date);
 
@@ -187,10 +183,19 @@ export function getAllPostsMetadata(): PostMetadata[] {
   return cachedMetadata;
 }
 
+function getPostContents(fileName: string): string {
+  const contents = postContentByFilename.get(fileName);
+
+  if (contents === undefined) {
+    throw new Error(`Generated blog post data is missing content for file: ${fileName}`);
+  }
+
+  return contents;
+}
+
 /**
  * Get a single blog post by slug.
- * Returns a cached post when available; caches are reset if any MDX file
- * changes to keep content fresh.
+ * Caches parsed post content for the lifetime of the build output / Worker.
  */
 export async function getPostData(slug: string): Promise<PostData> {
   ensureCacheFresh();
@@ -199,7 +204,6 @@ export async function getPostData(slug: string): Promise<PostData> {
 
   if (!fileName) {
     console.error(`[getPostData] Post not found for slug: "${slug}"`);
-    console.error(`[getPostData] Posts directory: ${postsDirectory}`);
     console.error(`[getPostData] Available slugs: ${Array.from(filenameLookup.keys()).slice(0, 10).join(', ')}`);
     throw new Error('Post not found');
   }
@@ -271,12 +275,10 @@ export async function getRelatedPosts(post: PostData): Promise<PostData[]> {
 }
 
 export function getPostByFilename(fileName: string): PostData {
-  const fullPath = path.join(postsDirectory, fileName);
+  const fileContents = getPostContents(fileName);
   const [, , , ...rest] = fileName.replace(/\.mdx$/, '').split('-');
 
   const slug = rest.join('-');
-
-  const fileContents = fs.readFileSync(fullPath, 'utf8');
 
   const { data, content } = matter(fileContents);
   const tree = processor.parse(content);
@@ -335,5 +337,5 @@ export function clearPostsCache() {
   postCache.clear();
   filenameLookup.clear();
   legacyFilenameLookup.clear();
-  currentSignature = null;
+  cacheInitialized = false;
 }
